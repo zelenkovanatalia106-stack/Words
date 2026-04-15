@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Fun English: 3 класс | Карточки, аудио и игры</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* лучше для карточек и match, но текст инпутов остается */
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9eec1 0%, #f4e2b0 100%);
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', cursive, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #2d3e2b;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            background: #ffcf4a;
+            display: inline-block;
+            padding: 0.3rem 2rem;
+            border-radius: 60px;
+            box-shadow: 0 8px 0 #b97f10;
+            margin: 0 0 20px 0;
+            width: auto;
+            letter-spacing: 2px;
+        }
+
+        .title-wrapper {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .section {
+            background: rgba(255, 251, 225, 0.9);
+            border-radius: 64px;
+            padding: 20px 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(2px);
+            border: 2px solid #ffcd94;
+        }
+
+        .section h2 {
+            font-size: 1.9rem;
+            background: #ffb347;
+            display: inline-block;
+            padding: 5px 25px;
+            border-radius: 40px;
+            margin: -35px 0 20px 0;
+            color: white;
+            text-shadow: 2px 2px 0 #a35f00;
+            box-shadow: 0 5px 0 #a35f00;
+        }
+
+        /* Карточки (flashcards) */
+        .flashcards-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .flashcard {
+            width: 180px;
+            height: 200px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 12px 18px rgba(0,0,0,0.2);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.02);
+            box-shadow: 0 18px 24px rgba(0,0,0,0.25);
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 28px;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .front {
+            background: #ffefc0;
+            border: 4px solid #ffb347;
+            color: #b45f1b;
+            font-size: 1.7rem;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .back {
+            background: #ffe0a3;
+            border: 4px solid #e09d32;
+            transform: rotateY(180deg);
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #3c5e2b;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .back span {
+            background: #f3cd81;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 1rem;
+        }
+
+        /* упражнение "вставь пропущенное слово" + аудио */
+        .exercise-area {
+            background: #fff2df;
+            border-radius: 48px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 40px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            border-left: 15px solid #ffb347;
+        }
+
+        .sentence {
+            font-size: 1.7rem;
+            font-weight: bold;
+            background: #fef1dd;
+            padding: 15px;
+            border-radius: 40px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 130px;
+            background: #ffecb3;
+            border-bottom: 4px dotted #ff8c42;
+            margin: 0 5px;
+            font-size: 1.6rem;
+            text-align: center;
+            color: #b45f1b;
+        }
+
+        input.answer-input {
+            font-size: 1.3rem;
+            padding: 8px 15px;
+            border-radius: 60px;
+            border: 2px solid #ffb347;
+            font-family: inherit;
+            width: 200px;
+            text-align: center;
+            background: #fffcf0;
+        }
+
+        .btn {
+            background: #ffb347;
+            border: none;
+            font-size: 1.2rem;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 3px 0 #b4621a;
+            font-family: inherit;
+            margin: 5px;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b4621a;
+        }
+
+        .audio-btn {
+            background: #77aa55;
+            box-shadow: 0 3px 0 #3b5e2b;
+            font-size: 1.2rem;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .correct-feedback {
+            color: #2b7a2b;
+        }
+        .wrong-feedback {
+            color: #c7362b;
+        }
+
+        /* Memory Match */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .memory-card {
+            background: #ffdd99;
+            border-radius: 28px;
+            text-align: center;
+            padding: 18px 5px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 5px 0 #c2812e;
+            border: 2px solid #ffbc6e;
+            background: #fff0cf;
+        }
+
+        .memory-card.selected {
+            background: #ffbc6e;
+            box-shadow: 0 0 0 2px #ff8c00;
+            transform: scale(0.98);
+            border: 2px solid #ff8c42;
+        }
+
+        .memory-card.matched {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+            transition: visibility 0.2s, opacity 0.2s;
+        }
+
+        .game-status {
+            font-size: 1.2rem;
+            background: #ffe5b4;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+        }
+
+        button.reset-game {
+            background: #77aa55;
+            margin-left: 15px;
+        }
+
+        hr {
+            border-color: #ffcd94;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 1rem;
+            color: #a5651a;
+        }
+
+        @media (max-width: 650px) {
+            .flashcard { width: 140px; height: 170px; font-size: 1.2rem; }
+            .sentence { font-size: 1.2rem; }
+            .memory-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title-wrapper">
+        <h1>✨ English Explorer ✨</h1>
+        <p style="font-size:1.3rem; background:#ffecb3; display:inline-block; padding:0 20px; border-radius:30px;">3 класс — учимся играя!</p>
+    </div>
+
+    <!-- Карточки Flashcards -->
+    <div class="section">
+        <h2>📸 Flashcards</h2>
+        <p style="text-align:center;">👇 Нажми на карточку, чтобы увидеть перевод</p>
+        <div class="flashcards-grid" id="flashcardsGrid"></div>
+    </div>
+
+    <!-- Упражнение: вставь слово + аудио -->
+    <div class="section">
+        <h2>🎧 Слушай и вставляй!</h2>
+        <div class="exercise-area" id="exerciseArea">
+            <!-- динамически генерируем вопросы -->
+        </div>
+    </div>
+
+    <!-- Memory Match: слово ↔ перевод -->
+    <div class="section">
+        <h2>🧠 Memory Match</h2>
+        <p style="text-align:center;">Найди пару: слово и его перевод</p>
+        <div id="memoryGameContainer">
+            <div class="memory-grid" id="memoryGrid"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap;">
+                <span class="game-status" id="gameStatus">Найди все пары!</span>
+                <button class="btn reset-game" id="resetMemoryBtn">🔄 Новая игра</button>
+            </div>
+        </div>
+    </div>
+    <footer>⭐ Учись с удовольствием! Слова: play a game, drive a car, upside down, make a sandcastle, watch TV, face of a clown</footer>
+</div>
+
+<script>
+    // Словарь: слово -> перевод (для карточек и memory)
+    const vocabulary = {
+        "play a game": "играть в игру",
+        "drive a car": "водить машину",
+        "upside down": "вверх дном / перевёрнуто",
+        "make a sandcastle": "строить замок из песка",
+        "watch TV": "смотреть телевизор",
+        "face of a clown": "лицо клоуна"
+    };
+
+    const words = Object.keys(vocabulary);
+    const translations = Object.values(vocabulary);
+
+    // ---------- 1. FLASHCARDS ----------
+    function buildFlashcards() {
+        const grid = document.getElementById('flashcardsGrid');
+        grid.innerHTML = '';
+        words.forEach(word => {
+            const card = document.createElement('div');
+            card.className = 'flashcard';
+            card.innerHTML = `
+                <div class="flashcard-inner">
+                    <div class="front">${word}</div>
+                    <div class="back"><span>📖 ${vocabulary[word]}</span><span style="font-size:0.9rem;">🔁 нажми ещё</span></div>
+                </div>
+            `;
+            card.addEventListener('click', () => {
+                card.classList.toggle('flipped');
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    // ---------- 2. Упражнение: вставь пропущенное слово (с опорой на аудио) ----------
+    // Создадим 6 предложений, где нужно вставить слово (фразу). Каждое предложение основано на одном слове.
+    // Для аудио: используем Web Speech API (синтез речи) для произношения предложения и отдельно слова-подсказки.
+    let currentExerciseQuestions = [];
+
+    function buildExercise() {
+        // конструктор предложений
+        const templates = [
+            { text: "Let's ______ with my friends!", answer: "play a game", hintWord: "play a game" },
+            { text: "My dad can ______ very fast.", answer: "drive a car", hintWord: "drive a car" },
+            { text: "The picture is ______! The sky is at the bottom.", answer: "upside down", hintWord: "upside down" },
+            { text: "At the beach, I like to ______.", answer: "make a sandcastle", hintWord: "make a sandcastle" },
+            { text: "In the evening, I ______ with my family.", answer: "watch TV", hintWord: "watch TV" },
+            { text: "The circus has a funny ______.", answer: "face of a clown", hintWord: "face of a clown" }
+        ];
+        currentExerciseQuestions = templates.map((t, idx) => ({ ...t, id: idx, userAnswer: '' }));
+        const exerciseDiv = document.getElementById('exerciseArea');
+        exerciseDiv.innerHTML = '';
+        currentExerciseQuestions.forEach((q, index) => {
+            const sentenceHtml = q.text.replace(q.answer, `<span class="blank">______</span>`);
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-card';
+            questionDiv.setAttribute('data-qid', index);
+            questionDiv.innerHTML = `
+                <div class="sentence">${sentenceHtml}</div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: center;">
+                    <input type="text" class="answer-input" id="input_${index}" placeholder="Введи слово" autocomplete="off">
+                    <button class="btn audio-btn" data-word="${q.answer}" data-sentence="${q.text}">🔊 Прослушать</button>
+                    <button class="btn check-btn" data-idx="${index}">✅ Проверить</button>
+                </div>
+                <div class="feedback" id="feedback_${index}"></div>
+            `;
+            exerciseDiv.appendChild(questionDiv);
+        });
+
+        // добавим обработчики аудио (Text-to-Speech)
+        document.querySelectorAll('.audio-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const phrase = btn.getAttribute('data-word');
+                const fullSentence = btn.getAttribute('data-sentence');
+                // произнесем сначала всё предложение, но чтобы помочь - произнесем предложение с паузой, а потом отдельно слово?
+                // Для 3 класса: произносим предложение и подчеркиваем пропуск (делаем паузу или просто говорим слово)
+                // Используем синтез речи: произносим предложение, затем слово отдельно.
+                speakText(fullSentence + ". Пропущенное слово: " + phrase);
+            });
+        });
+
+        document.querySelectorAll('.check-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'));
+                const inputField = document.getElementById(`input_${idx}`);
+                const userAnswer = inputField.value.trim().toLowerCase();
+                const correctAnswer = currentExerciseQuestions[idx].answer.toLowerCase();
+                const feedbackDiv = document.getElementById(`feedback_${idx}`);
+                // Для "upside down" и "face of a clown" – допускаем варианты с/без артиклей, но упростим точное сравнение после нормализации
+                let normalizedUser = userAnswer.replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
+                let normalizedCorrect = correctAnswer.replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
+                let isCorrect = normalizedUser === normalizedCorrect;
+                // дополнительная эвристика: для "upside down" нестрого, но оставим точное
+                if (!isCorrect && (correctAnswer === "upside down" && (normalizedUser === "upside down" || normalizedUser === "upside-down"))) isCorrect = true;
+                if (!isCorrect && (correctAnswer === "face of a clown" && (normalizedUser === "face of a clown" || normalizedUser === "face clown"))) isCorrect = false; // точность лучше
+
+                if (isCorrect) {
+                    feedbackDiv.innerHTML = '✅ Верно! Молодец! 🎉';
+                    feedbackDiv.className = 'feedback correct-feedback';
+                } else {
+                    feedbackDiv.innerHTML = `❌ Неправильно. Правильный ответ: "${currentExerciseQuestions[idx].answer}". Попробуй ещё раз! 🧸`;
+                    feedbackDiv.className = 'feedback wrong-feedback';
+                }
+            });
+        });
+    }
+
+    function speakText(text) {
+        if (!window.speechSynthesis) {
+            alert("Ваш браузер не поддерживает аудио-чтение, но вы можете прочитать вслух сами!");
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;
+        utterance.pitch = 1.1;
+        window.speechSynthesis.cancel(); // убираем конфликты
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // ---------- 3. Memory Match (слово ↔ перевод) ----------
+    let memoryCards = []; // массив объектов { id, text, type, matched, pairId }
+    let selectedCardIndex = null;
+    let lockBoard = false;
+
+    function buildMemoryGame() {
+        const pairs = [];
+        // создаём пары: слово и перевод
+        words.forEach((word, idx) => {
+            pairs.push({ text: word, type: 'word', pairId: idx, translation: translations[idx] });
+            pairs.push({ text: translations[idx], type: 'trans', pairId: idx, wordOriginal: word });
+        });
+        // Перемешиваем
+        for (let i = pairs.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+        }
+        memoryCards = pairs.map((item, index) => ({
+            id: index,
+            text: item.text,
+            type: item.type,
+            pairId: item.pairId,
+            matched: false,
+            wordOriginal: item.wordOriginal || (item.type === 'word' ? item.text : null)
+        }));
+        selectedCardIndex = null;
+        lockBoard = false;
+        renderMemoryGrid();
+        updateGameStatus();
+    }
+
+    function renderMemoryGrid() {
+        const grid = document.getElementById('memoryGrid');
+        grid.innerHTML = '';
+        memoryCards.forEach((card, idx) => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `memory-card ${card.matched ? 'matched' : ''}`;
+            cardDiv.textContent = card.text;
+            if (!card.matched) {
+                cardDiv.addEventListener('click', () => onCardClick(idx));
+            }
+            if (selectedCardIndex === idx) {
+                cardDiv.classList.add('selected');
+            }
+            grid.appendChild(cardDiv);
+        });
+    }
+
+    function onCardClick(clickedIdx) {
+        if (lockBoard) return;
+        const clickedCard = memoryCards[clickedIdx];
+        if (clickedCard.matched) return;
+        // если уже выбранная карта
+        if (selectedCardIndex === clickedIdx) {
+            // снять выделение
+            selectedCardIndex = null;
+            renderMemoryGrid();
+            return;
+        }
+        // если нет выбранной карты
+        if (selectedCardIndex === null) {
+            selectedCardIndex = clickedIdx;
+            renderMemoryGrid();
+            return;
+        }
+        // есть выбранная карта и новая
+        const firstCard = memoryCards[selectedCardIndex];
+        const secondCard = clickedCard;
+        lockBoard = true;
+        // проверяем пару по pairId
+        const isMatch = (firstCard.pairId === secondCard.pairId);
+        if (isMatch) {
+            // успех
+            firstCard.matched = true;
+            secondCard.matched = true;
+            selectedCardIndex = null;
+            renderMemoryGrid();
+            checkAllMatched();
+            lockBoard = false;
+        } else {
+            // не совпало
+            setTimeout(() => {
+                selectedCardIndex = null;
+                renderMemoryGrid();
+                lockBoard = false;
+            }, 700);
+            renderMemoryGrid(); // чтобы подсветить на время
+        }
+    }
+
+    function checkAllMatched() {
+        const allMatched = memoryCards.every(card => card.matched === true);
+        if (allMatched) {
+            document.getElementById('gameStatus').innerHTML = '🎉 ПОЗДРАВЛЯЮ! Ты нашёл все пары! 🎉';
+            speakText("Great job! You won the memory game!");
+        } else {
+            const matchedCount = memoryCards.filter(c => c.matched).length / 2;
+            const totalPairs = words.length;
+            document.getElementById('gameStatus').innerHTML = `🧩 Найдено пар: ${matchedCount} из ${totalPairs}. Продолжай!`;
+        }
+    }
+
+    function updateGameStatus() {
+        const matched = memoryCards.filter(c => c.matched).length / 2;
+        document.getElementById('gameStatus').innerHTML = `🧩 Найдено пар: ${matched} из ${words.length}. Нажми на карточки!`;
+    }
+
+    function resetMemoryGame() {
+        buildMemoryGame();
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    // инициализация всех компонентов
+    function init() {
+        buildFlashcards();
+        buildExercise();
+        buildMemoryGame();
+        document.getElementById('resetMemoryBtn').addEventListener('click', () => {
+            resetMemoryGame();
+        });
+        // дополнительно добавим глобальный сброс выделения при клике вне (опционально)
+    }
+
+    init();
+</script>
+</body>
+</html>
